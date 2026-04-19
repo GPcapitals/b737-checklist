@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none';" />
+<meta http-equiv="X-Content-Type-Options" content="nosniff" />
+<meta name="referrer" content="no-referrer" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -137,7 +140,22 @@
 
 <nav class="tabs" id="tabs"></nav>
 
-<main id="main"></main>
+<main id="main">
+  <div id="nojs-warning" style="padding:18px; background:#8b1a1a; border:1px solid #ffb4b4; color:#fff; border-radius:12px; margin:10px 4px; line-height:1.5; font-size:14px;">
+    <strong style="font-size:15px;">⚠️ Si solo ves este mensaje en rojo</strong><br><br>
+    Significa que iOS está mostrando una <em>vista previa</em> sin ejecutar el código. Para abrirlo como app:<br><br>
+    1. Tap el botón <strong>Compartir ⬆</strong> (arriba a la derecha)<br>
+    2. Elige <strong>"Abrir en Safari"</strong> o <strong>"Copiar a Safari"</strong><br>
+    3. Ya en Safari, el checklist aparece completo<br>
+    4. Para tenerlo como app: Compartir → <strong>"Añadir a pantalla de inicio"</strong>
+  </div>
+</main>
+
+<noscript>
+  <div style="padding:18px; margin:10px; background:#8b1a1a; color:#fff; border-radius:12px;">
+    JavaScript no está habilitado. El checklist necesita JavaScript para funcionar. Abre este archivo en Safari.
+  </div>
+</noscript>
 
 <footer>v1.0 · Based on checklist dated July 01, 2025 · Training aid only — not for flight ops.</footer>
 

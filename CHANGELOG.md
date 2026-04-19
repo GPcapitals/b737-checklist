@@ -18,3 +18,11 @@ Primera versión funcional.
 ### Archivos
 - `index.html` — versión actual, editable.
 - `versions/checklist-v1.0.html` — copia congelada de la v1.0.
+
+### Hardening de seguridad (aplicado post-release)
+- Content Security Policy (CSP) restrictiva — bloquea scripts/estilos externos, `eval`, frames.
+- `X-Content-Type-Options: nosniff` y `referrer: no-referrer`.
+- Acceso a `localStorage` totalmente envuelto en `try/catch` (fix para Safari iOS en `file://`).
+- Mensaje de diagnóstico visible si JavaScript no se ejecuta.
+- Repo público con GitHub Secret Scanning + Push Protection activos.
+- GitHub CodeQL code scanning en cada push (workflow en `.github/workflows/codeql.yml`).
