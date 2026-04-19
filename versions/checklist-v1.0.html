@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#0b1d3a" />
+<title>B737 NG Normal Checklist</title>
+<style>
+  :root {
+    --bg: #0b1d3a;
+    --panel: #11274d;
+    --panel-2: #0f2246;
+    --text: #e9eef7;
+    --muted: #9db0d1;
+    --red: #ef4444;
+    --red-dark: #dc2626;
+    --green: #22c55e;
+    --green-dark: #16a34a;
+    --accent: #4aa3ff;
+    --border: #1e3666;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px; overscroll-behavior: none;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: linear-gradient(180deg, #0b1d3a 0%, #0b1d3aee 100%);
+    padding: 14px 16px 10px; border-bottom: 1px solid var(--border);
+    padding-top: calc(14px + env(safe-area-inset-top));
+  }
+  .title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .title h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
+  .title .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  button.btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 10px; font-size: 13px; cursor: pointer;
+  }
+  button.btn:active { transform: scale(0.98); }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #06162e; font-weight: 600; }
+  button.btn.danger { background: #3a1414; border-color: #5a1c1c; color: #ffd5d5; }
+  .progress-wrap { margin-top: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .bar { flex: 1; height: 8px; background: #0a1a36; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar > span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), #6be3a0); transition: width .25s ease; }
+  .count { color: var(--muted); white-space: nowrap; }
+
+  nav.tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px;
+    background: var(--panel-2); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 9;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button {
+    flex: 0 0 auto; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); font-size: 13px; white-space: nowrap; cursor: pointer;
+  }
+  nav.tabs button.active { background: var(--accent); color: #06162e; border-color: var(--accent); font-weight: 600; }
+  nav.tabs button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--red); margin-left: 6px; vertical-align: middle; }
+  nav.tabs button.done .dot { background: var(--green); }
+
+  main { padding: 12px 12px 80px; max-width: 780px; margin: 0 auto; }
+  section.phase { display: none; }
+  section.phase.active { display: block; }
+  section.phase h2 {
+    font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted); margin: 6px 4px 10px;
+  }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 10px;
+    padding: 14px 14px; border-radius: 12px;
+    background: var(--red-dark); border: 1px solid #c94040;
+    color: #fff; user-select: none; cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, transform .05s ease;
+  }
+  .item:active { transform: scale(0.995); }
+  .item .tick {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid #ffffffaa; display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; color: transparent;
+  }
+  .item .name { font-size: 15px; line-height: 1.25; }
+  .item .name .label { font-weight: 600; }
+  .item .name .value { color: #ffffffd9; font-weight: 400; }
+  .item .who {
+    font-size: 11px; letter-spacing: 0.5px; padding: 4px 8px;
+    border-radius: 999px; background: #00000033; border: 1px solid #ffffff33; color: #fff;
+    white-space: nowrap;
+  }
+  .item.done {
+    background: var(--green-dark); border-color: #34b073;
+  }
+  .item.done .tick { background: #ffffff; color: var(--green-dark); border-color: #ffffff; }
+  .item.done .tick::after { content: "✓"; font-weight: 700; }
+
+  .phase-actions { display: flex; gap: 8px; margin-top: 14px; justify-content: flex-end; }
+
+  .notes {
+    margin-top: 14px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px; font-size: 13px; color: var(--muted);
+  }
+  .notes strong { color: var(--text); }
+  .info-list { margin: 8px 0 0 0; padding-left: 18px; }
+  .info-list li { margin: 4px 0; }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: 11px; padding: 20px 16px 30px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">
+    <div>
+      <h1>B737 NG Normal Checklist</h1>
+      <div class="sub">737-700 / -800 / -800BCF · Tap an item to mark it complete</div>
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn primary" id="btn-next">Next phase ›</button>
+    <button class="btn" id="btn-reset-phase">Reset phase</button>
+    <button class="btn danger" id="btn-reset-all">Reset all</button>
+  </div>
+  <div class="progress-wrap">
+    <div class="bar"><span id="progress-bar"></span></div>
+    <div class="count" id="progress-count">0 / 0</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main id="main"></main>
+
+<footer>v1.0 · Based on checklist dated July 01, 2025 · Training aid only — not for flight ops.</footer>
+
+<script>
+  const PHASES = [
+    {
+      id: "preflight",
+      title: "Preflight",
+      items: [
+        { label: "Oxygen", value: "Tested, 100%", who: "F/O, C" },
+        { label: "Navigation transfer and display switches", value: "NORMAL, AUTO", who: "C" },
+        { label: "Window heat", value: "ON", who: "C" },
+        { label: "Pressurization mode selector", value: "AUTO", who: "C" },
+        { label: "Flight instruments", value: "Heading ___, Altimeter ___", who: "C" },
+        { label: "Thrust levers and takeoff warning", value: "Closed and checked", who: "C" },
+        { label: "Parking brake", value: "Set", who: "C" },
+        { label: "Engine start levers", value: "CUTOFF", who: "C" },
+        { label: "Fuel", value: "___ Required, ___ Onboard", who: "C" },
+      ],
+    },
+    {
+      id: "before-start",
+      title: "Before Start",
+      items: [
+        { label: "Windows", value: "Locked", who: "F/O, C" },
+        { label: "MCP", value: "V2 ___ HEADING ___ ALTITUDE ___", who: "C" },
+        { label: "Fuel pumps", value: "ON", who: "C" },
+        { label: "Passenger signs", value: "ON", who: "C" },
+        { label: "Takeoff speeds", value: "___, ___, ___ Set", who: "F/O, C" },
+        { label: "CDU preflight", value: "Completed", who: "C" },
+        { label: "Stabilizer trim", value: "___ Units", who: "C" },
+        { label: "Rudder and aileron trim", value: "Free and 0", who: "C" },
+        { label: "Flight deck door", value: "Closed and locked", who: "C" },
+        { label: "Taxi and takeoff briefing", value: "Completed", who: "C" },
+        { label: "Transponder", value: "XPNDR", who: "C" },
+        { label: "Anti-collision light", value: "ON", who: "C" },
+      ],
+    },
+    {
+      id: "before-taxi",
+      title: "Before Taxi",
+      items: [
+        { label: "Generators", value: "On", who: "C" },
+        { label: "Engine start switches", value: "CONT", who: "C" },
+        { label: "Probe heat", value: "ON", who: "C" },
+        { label: "Anti-ice", value: "___", who: "C" },
+        { label: "Air conditioning panel", value: "Set", who: "C" },
+        { label: "Recall", value: "Checked", who: "C" },
+        { label: "Autobrake", value: "RTO", who: "C" },
+        { label: "Engine start levers", value: "IDLE detent", who: "C" },
+        { label: "Flight controls", value: "Checked", who: "C" },
+        { label: "Ground personnel and equipment", value: "Clear", who: "C" },
+      ],
+    },
+    {
+      id: "delayed-engine-start",
+      title: "Delayed Engine Start",
+      items: [
+        { label: "Generators", value: "ON", who: "F/O" },
+        { label: "Engine start switches", value: "CONT", who: "F/O" },
+        { label: "Anti-ice", value: "___", who: "F/O" },
+        { label: "Air conditioning panel", value: "Set", who: "F/O" },
+        { label: "Recall", value: "Checked", who: "F/O" },
+        { label: "Engine start levers", value: "IDLE detent", who: "F/O" },
+      ],
+    },
+    {
+      id: "before-takeoff",
+      title: "Before Takeoff",
+      items: [
+        { label: "Flaps", value: "___, Green light", who: "F/O, C" },
+        { label: "Takeoff warning test switch", value: "Checked", who: "C" },
+        { label: "Transponder", value: "TA/RA", who: "F/O" },
+      ],
+    },
+    {
+      id: "after-takeoff",
+      title: "After Takeoff",
+      items: [
+        { label: "Engine bleeds", value: "ON", who: "PM" },
+        { label: "Packs", value: "AUTO", who: "PM" },
+        { label: "Landing gear", value: "UP and OFF", who: "PM" },
+        { label: "Flaps", value: "UP, No lights", who: "PM" },
+      ],
+    },
+    {
+      id: "descent",
+      title: "Descent",
+      items: [
+        { label: "Pressurization", value: "LAND ALT ___", who: "PM" },
+        { label: "Recall", value: "Checked", who: "PM" },
+        { label: "Autobrake", value: "___", who: "PM" },
+        { label: "Landing data", value: "VREF 30 ___ or VREF 40 ___, Minimums ___", who: "PM, PF" },
+        { label: "Approach briefing", value: "Completed", who: "PM" },
+      ],
+    },
+    {
+      id: "approach",
+      title: "Approach",
+      items: [
+        { label: "Altimeters", value: "___", who: "PM, PF" },
+      ],
+    },
+    {
+      id: "landing",
+      title: "Landing",
+      items: [
+        { label: "Engine start switches", value: "CONT", who: "PM" },
+        { label: "Speedbrake", value: "ARMED", who: "PM" },
+        { label: "Landing gear", value: "Down, Three green", who: "PM, PF" },
+        { label: "Flaps", value: "___, Green light", who: "PM, PF" },
+      ],
+    },
+    {
+      id: "shutdown",
+      title: "Shutdown",
+      items: [
+        { label: "IRS", value: "OFF", who: "C" },
+        { label: "Fuel pumps", value: "OFF", who: "C" },
+        { label: "Probe heat", value: "AUTO/OFF", who: "C" },
+        { label: "Hydraulic panel", value: "Set", who: "C" },
+        { label: "Flaps", value: "UP", who: "C" },
+        { label: "Parking brake", value: "___", who: "C" },
+        { label: "Engine start levers", value: "CUTOFF", who: "C" },
+        { label: "Weather radar", value: "TEST", who: "C" },
+      ],
+    },
+    {
+      id: "secure",
+      title: "Secure",
+      items: [
+        { label: "Emergency exit lights", value: "OFF", who: "C or F/O" },
+        { label: "Window heat", value: "OFF", who: "C or F/O" },
+        { label: "Packs", value: "OFF", who: "C or F/O" },
+        { label: "Battery switch", value: "As needed", who: "C or F/O" },
+      ],
+    },
+    {
+      id: "first-departure",
+      title: "First Departure of the Day",
+      note: "Perform these additional items on the first departure of the day.",
+      items: [
+        { label: "Flight deck door access system test", value: "", who: "" },
+        { label: "Wing body overheat test", value: "", who: "" },
+        { label: "Fire test", value: "", who: "" },
+        { label: "Cargo fire panel test", value: "", who: "" },
+        { label: "Transponder/TCAS", value: "", who: "" },
+        { label: "Observer oxygen mask(s) test", value: "", who: "" },
+        { label: "Flight recorder test", value: "", who: "" },
+        { label: "EGPWS test", value: "Also required on each crew change", who: "" },
+        { label: "Windshear test", value: "Also required on each crew change", who: "" },
+      ],
+    },
+  ];
+
+  const STORAGE_KEY = "b737-checklist-state-v1";
+  const TAB_KEY = "b737-checklist-active-v1";
+
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeSet(key, value) {
+    try { localStorage.setItem(key, value); } catch {}
+  }
+  function loadState() {
+    const raw = safeGet(STORAGE_KEY);
+    if (!raw) return {};
+    try { return JSON.parse(raw) || {}; } catch { return {}; }
+  }
+  function saveState(state) {
+    safeSet(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  let state = loadState();
+  let activePhase = safeGet(TAB_KEY) || PHASES[0].id;
+
+  const tabsEl = document.getElementById("tabs");
+  const mainEl = document.getElementById("main");
+
+  function keyOf(phaseId, idx) { return phaseId + ":" + idx; }
+
+  function phaseProgress(phase) {
+    let done = 0;
+    phase.items.forEach((_, i) => { if (state[keyOf(phase.id, i)]) done++; });
+    return { done, total: phase.items.length };
+  }
+
+  function totalProgress() {
+    let done = 0, total = 0;
+    PHASES.forEach(p => {
+      const pr = phaseProgress(p);
+      done += pr.done; total += pr.total;
+    });
+    return { done, total };
+  }
+
+  function render() {
+    tabsEl.innerHTML = "";
+    PHASES.forEach(p => {
+      const pr = phaseProgress(p);
+      const btn = document.createElement("button");
+      btn.textContent = p.title;
+      const dot = document.createElement("span");
+      dot.className = "dot";
+      btn.appendChild(dot);
+      if (pr.done === pr.total && pr.total > 0) btn.classList.add("done");
+      if (p.id === activePhase) btn.classList.add("active");
+      btn.addEventListener("click", () => {
+        activePhase = p.id;
+        safeSet(TAB_KEY, activePhase);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    mainEl.innerHTML = "";
+    const phase = PHASES.find(p => p.id === activePhase) || PHASES[0];
+    const sec = document.createElement("section");
+    sec.className = "phase active";
+
+    const h2 = document.createElement("h2");
+    h2.textContent = phase.title;
+    sec.appendChild(h2);
+
+    const list = document.createElement("div");
+    list.className = "list";
+    phase.items.forEach((it, i) => {
+      const k = keyOf(phase.id, i);
+      const done = !!state[k];
+      const row = document.createElement("div");
+      row.className = "item" + (done ? " done" : "");
+      row.innerHTML = `
+        <div class="tick"></div>
+        <div class="name">
+          <span class="label">${escapeHtml(it.label)}</span>${it.value ? ` <span class="value">· ${escapeHtml(it.value)}</span>` : ""}
+        </div>
+        ${it.who ? `<div class="who">${escapeHtml(it.who)}</div>` : `<div></div>`}
+      `;
+      row.addEventListener("click", () => {
+        state[k] = !state[k];
+        saveState(state);
+        render();
+      });
+      list.appendChild(row);
+    });
+    sec.appendChild(list);
+
+    if (phase.note) {
+      const n = document.createElement("div");
+      n.className = "notes";
+      n.innerHTML = `<strong>Note.</strong> ${escapeHtml(phase.note)}`;
+      sec.appendChild(n);
+    }
+
+    mainEl.appendChild(sec);
+
+    const tp = totalProgress();
+    document.getElementById("progress-count").textContent = `${tp.done} / ${tp.total}`;
+    document.getElementById("progress-bar").style.width = tp.total ? (100 * tp.done / tp.total) + "%" : "0%";
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  document.getElementById("btn-reset-phase").addEventListener("click", () => {
+    const phase = PHASES.find(p => p.id === activePhase);
+    if (!phase) return;
+    if (!confirm(`Reset all items in "${phase.title}"?`)) return;
+    phase.items.forEach((_, i) => { delete state[keyOf(phase.id, i)]; });
+    saveState(state);
+    render();
+  });
+
+  document.getElementById("btn-reset-all").addEventListener("click", () => {
+    if (!confirm("Reset the entire checklist?")) return;
+    state = {};
+    saveState(state);
+    render();
+  });
+
+  document.getElementById("btn-next").addEventListener("click", () => {
+    const idx = PHASES.findIndex(p => p.id === activePhase);
+    const next = PHASES[(idx + 1) % PHASES.length];
+    activePhase = next.id;
+    safeSet(TAB_KEY, activePhase);
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  render();
+</script>
+</body>
+</html>
